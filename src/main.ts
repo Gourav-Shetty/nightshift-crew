@@ -20,10 +20,11 @@ export interface Flags {
   checkpoint: string;
   dryRun: boolean;
   maxTasks: number;
+  tick: boolean;
 }
 
 export function parseFlags(argv: string[]): Flags {
-  const flags: Flags = { resume: false, checkpoint: join("runs", "checkpoint.json"), dryRun: false, maxTasks: 5 };
+  const flags: Flags = { resume: false, checkpoint: join("runs", "checkpoint.json"), dryRun: false, maxTasks: 5, tick: argv[0] === "tick" };
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
     if (a === "--resume") flags.resume = true;
@@ -51,6 +52,12 @@ async function main(): Promise<void> {
     // no .env file: rely on the environment
   }
   const flags = parseFlags(process.argv.slice(2));
+  if (flags.tick) {
+    const { tick } = await import("./scheduler.js");
+    const result = await tick(process.cwd(), new Date().toISOString());
+    console.log(`tick: due=${result.due} ran=${result.ran} lastRunAt=${result.lastRunAt}`);
+    return;
+  }
   const {
     SONAR_TOKEN,
     SONAR_HOST_URL,
