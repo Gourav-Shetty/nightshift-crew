@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { branchName, ensureBranch, findOpenPR, pushBranch, type RunCmd } from "../src/github.js";
+import { branchName, findOpenPR, prepareBranch, pushBranch, type RunCmd } from "../src/github.js";
 
 describe("branchName", () => {
   it("is deterministic and sanitized", () => {
@@ -18,26 +18,21 @@ describe("findOpenPR", () => {
   });
 });
 
-describe("ensureBranch", () => {
-  it("checks out an existing branch without -b", async () => {
+describe("prepareBranch", () => {
+  it("resets to base, cleans, and force-creates the branch", async () => {
     const calls: string[][] = [];
     const run: RunCmd = async (cmd, args) => {
       calls.push([cmd, ...args]);
-      return { code: 0, stdout: "" };
+      // origin/master does not resolve in this fake: exercise the local fallback
+      return { code: args.includes("origin/master") ? 1 : 0, stdout: "" };
     };
-    await ensureBranch(run, "repo", "night/x");
-    expect(calls).toEqual([["git", "checkout", "night/x"]]);
-  });
-  it("creates the branch when checkout fails", async () => {
-    const calls: string[][] = [];
-    const run: RunCmd = async (cmd, args) => {
-      calls.push([cmd, ...args]);
-      return { code: args.includes("-b") ? 0 : 1, stdout: "" };
-    };
-    await ensureBranch(run, "repo", "night/x");
+    await prepareBranch(run, "repo", "night/x", "master");
     expect(calls).toEqual([
-      ["git", "checkout", "night/x"],
-      ["git", "checkout", "-b", "night/x"]
+      ["git", "checkout", "master"],
+      ["git", "reset", "--hard", "origin/master"],
+      ["git", "reset", "--hard", "master"],
+      ["git", "clean", "-fd"],
+      ["git", "checkout", "-B", "night/x"]
     ]);
   });
 });

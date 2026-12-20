@@ -1,5 +1,6 @@
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+import { createRunLog } from "./log.js";
 import {
   createOmega,
   DurableRunController,
@@ -75,6 +76,7 @@ export async function tick(
       });
     const receipt = await runDueOmegaDurableTaskSchedules({ schedules: [current], queue, now });
     const drained = await new DurableRunWorker({ controller, workerId: "night-crew" }).run();
+    await createRunLog(join(dir, "runs", `${now.slice(0, 10)}.jsonl`)).heartbeat("tick");
     const lastRunAt = advanceSchedule(scheduleFile, current, drained.runs);
     const record = receipt.records[0];
     return {

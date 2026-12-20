@@ -23,10 +23,16 @@ export async function findOpenPR(run: RunCmd, repoDir: string, branch: string): 
   return prs[0]?.number ?? null;
 }
 
-export async function ensureBranch(run: RunCmd, repoDir: string, branch: string): Promise<void> {
-  const existing = await run("git", ["checkout", branch], repoDir);
-  if (existing.code === 0) return;
-  const created = await run("git", ["checkout", "-b", branch], repoDir);
+/**
+ * Get the target onto a fresh issue branch cut from the base branch:
+ * back to base, hard-reset, clean, then create the branch from it.
+ */
+export async function prepareBranch(run: RunCmd, repoDir: string, branch: string, base: string): Promise<void> {
+  await run("git", ["checkout", base], repoDir);
+  const reset = await run("git", ["reset", "--hard", `origin/${base}`], repoDir);
+  if (reset.code !== 0) await run("git", ["reset", "--hard", base], repoDir);
+  await run("git", ["clean", "-fd"], repoDir);
+  const created = await run("git", ["checkout", "-B", branch], repoDir);
   if (created.code !== 0) throw new Error(`could not create branch ${branch}: ${created.stdout}`);
 }
 

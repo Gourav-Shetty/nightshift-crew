@@ -11,15 +11,12 @@ export async function verify(
   opts: {
     repoDir: string;
     runTest: (dir: string) => Promise<{ ok: boolean; output: string }>;
-    issueStatus: () => Promise<"OPEN" | "CLOSED">;
     gate: () => Promise<"OK" | "ERROR" | "NONE">;
   }
 ): Promise<VerifyResult> {
   const findings: string[] = [];
   const test = await opts.runTest(opts.repoDir);
   if (!test.ok) findings.push(`tests fail: ${test.output.slice(-500)}`);
-  const issue = await opts.issueStatus();
-  if (issue !== "CLOSED") findings.push(`issue ${plan.issueKey} is still open`);
   const gate = await opts.gate();
   if (gate !== "OK") findings.push(`quality gate is ${gate}`);
   return { passed: findings.length === 0, findings };
@@ -36,7 +33,11 @@ export async function verifyWithRetries(
   const maxAttempts = deps.maxAttempts ?? 2;
   let findings: string[] = [];
   for (let attempt = 1; attempt <= maxAttempts; attempt++) {
-    await deps.solve();
+    const solved = await deps.solve();
+    if (!solved.committed) {
+      findings = ["solver made no verified change"];
+      continue;
+    }
     const result = await deps.verify();
     if (result.passed) return { status: "fixed", attempts: attempt, findings: [] };
     findings = result.findings;

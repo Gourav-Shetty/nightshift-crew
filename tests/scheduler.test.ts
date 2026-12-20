@@ -32,6 +32,8 @@ describe("tick", () => {
     const schedule = JSON.parse(await readFile(join(dir, "nightly.schedule.json"), "utf8"));
     expect(schedule.scheduleId).toBe("night-crew");
     expect(schedule.cadence).toBe("daily");
+    const heartbeat = await readFile(join(dir, "runs", "2026-12-20.jsonl"), "utf8");
+    expect(heartbeat).toContain('"status":"heartbeat"');
   });
 
   it("is due after 24h and keeps the same epoch key for the same night", async () => {

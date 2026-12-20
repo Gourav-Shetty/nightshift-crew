@@ -93,10 +93,11 @@ export function buildNightTools(deps: NightDeps): NightTool[] {
     execute: async (input) => {
       const { plan, outcome } = input as unknown as { plan: FixPlan; outcome: WorkOutcome };
       const pr = outcome.status === "fixed" ? await deps.publish(plan) : null;
+      const status = outcome.status !== "fixed" ? "skipped" : pr === null ? "failed" : "pr";
       await deps.log.append({
         step: "publish",
         task: plan.issueKey,
-        status: pr === null ? "skipped" : "pr",
+        status,
         detail: pr === null ? undefined : `#${pr}`
       });
       return { pr };

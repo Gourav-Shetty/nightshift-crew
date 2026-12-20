@@ -51,8 +51,8 @@ const child = spawn(process.execPath, ["--import", "tsx", "src/main.ts", "--dry-
     SONAR_TOKEN: "stub",
     SONAR_PROJECT_KEY_TARGET: "stub",
     TARGET_REPO_DIR: target,
-    TIRION_CMD: "node scripts/fake-tirion.mjs",
-    PLANNER_CMD: "node scripts/fake-planner.mjs"
+    TIRION_CMD: `node ${join(crewDir, "scripts", "fake-tirion.mjs")}`,
+    PLANNER_CMD: `node ${join(crewDir, "scripts", "fake-planner.mjs")}`
   },
   stdio: "inherit"
 });
@@ -64,13 +64,13 @@ if (code !== 0) {
   process.exit(code ?? 1);
 }
 
-const tasks = JSON.parse(readFileSync(join(crewDir, "runs", "tasks.json"), "utf8"));
+const day = new Date().toISOString().slice(0, 10);
+const tasks = JSON.parse(readFileSync(join(crewDir, "runs", `tasks-${day}.json`), "utf8"));
 const fixed = tasks.filter((t) => t.status === "fixed").length;
 if (fixed !== 2) {
   console.error(`dry-run: expected 2 fixed tasks, got ${fixed} (${JSON.stringify(tasks.map((t) => t.status))})`);
   process.exit(1);
 }
-const day = new Date().toISOString().slice(0, 10);
 if (!existsSync(join(crewDir, "runs", `${day}-morning-report.md`))) {
   console.error("dry-run: no morning report");
   process.exit(1);

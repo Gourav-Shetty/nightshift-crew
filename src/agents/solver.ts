@@ -1,4 +1,4 @@
-import { branchName, ensureBranch, type RunCmd } from "../github.js";
+import { branchName, prepareBranch, pushBranch, type RunCmd } from "../github.js";
 import { runTirion, type TirionRunResult } from "../tirion.js";
 import type { FixPlan } from "./planner.js";
 
@@ -19,10 +19,11 @@ function promptFor(plan: FixPlan): string {
 
 export async function solve(
   plan: FixPlan,
-  opts: { repoDir: string; tirion: typeof runTirion; run: RunCmd }
+  opts: { repoDir: string; tirion: typeof runTirion; run: RunCmd; base?: string; push?: boolean }
 ): Promise<SolveResult> {
   const branch = branchName(plan.issueKey);
-  await ensureBranch(opts.run, opts.repoDir, branch);
+  const base = opts.base ?? process.env.TARGET_BASE_BRANCH ?? "master";
+  await prepareBranch(opts.run, opts.repoDir, branch, base);
   const tirion = await opts.tirion({
     cwd: opts.repoDir,
     prompt: promptFor(plan),
@@ -40,5 +41,8 @@ export async function solve(
     ["commit", "-m", `night: fix ${plan.issueKey} (${plan.rule})`],
     opts.repoDir
   );
-  return { branch, committed: commit.code === 0, tirion };
+  if (commit.code !== 0) return { branch, committed: false, tirion };
+  // Push before verification: SonarQube Cloud only sees the branch once it is on the remote.
+  if (opts.push !== false) await pushBranch(opts.run, opts.repoDir, branch);
+  return { branch, committed: true, tirion };
 }

@@ -26,19 +26,32 @@ function recordingRun(statusOutput = " M src/fines.ts"): { run: RunCmd; calls: s
 }
 
 describe("solve", () => {
-  it("commits when Tirion succeeds and the diff is not empty", async () => {
+  it("starts from the base branch, commits, then pushes", async () => {
     const { run, calls } = recordingRun();
-    const result = await solve(plan, { repoDir: "repo", tirion: tirionOk, run });
+    const result = await solve(plan, { repoDir: "repo", tirion: tirionOk, run, base: "master" });
     expect(result.committed).toBe(true);
     expect(result.branch).toBe("night/ay1");
+    expect(calls[0]).toEqual(["git", "checkout", "master"]);
+    expect(calls).toContainEqual(["git", "checkout", "-B", "night/ay1"]);
     expect(calls).toContainEqual(["git", "commit", "-m", "night: fix AY1 (typescript:S1481)"]);
+    const commitIdx = calls.findIndex((c) => c[1] === "commit");
+    const pushIdx = calls.findIndex((c) => c[1] === "push");
+    expect(pushIdx).toBeGreaterThan(commitIdx);
   });
 
-  it("does not commit when Tirion fails", async () => {
+  it("does not commit or push when Tirion fails", async () => {
     const { run, calls } = recordingRun();
     const result = await solve(plan, { repoDir: "repo", tirion: tirionFail, run });
     expect(result.committed).toBe(false);
     expect(calls.some((c) => c[1] === "commit")).toBe(false);
+    expect(calls.some((c) => c[1] === "push")).toBe(false);
+  });
+
+  it("does not push when push is false", async () => {
+    const { run, calls } = recordingRun();
+    const result = await solve(plan, { repoDir: "repo", tirion: tirionOk, run, push: false });
+    expect(result.committed).toBe(true);
+    expect(calls.some((c) => c[1] === "push")).toBe(false);
   });
 
   it("does not commit an empty diff", async () => {
