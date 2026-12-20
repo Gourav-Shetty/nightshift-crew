@@ -1,4 +1,4 @@
-import { execFile } from "node:child_process";
+import { execFile, spawn } from "node:child_process";
 import { existsSync } from "node:fs";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
@@ -45,6 +45,15 @@ const run: RunCmd = (cmd, args, cwd) =>
 
 const toJson = (value: unknown): JsonValue => JSON.parse(JSON.stringify(value)) as JsonValue;
 
+const runWithStdin = (command: string[], stdin: string) =>
+  new Promise<{ code: number; stdout: string }>((resolve) => {
+    const child = spawn(command[0]!, command.slice(1), { shell: process.platform === "win32" });
+    let out = "";
+    child.stdout.on("data", (d: Buffer) => (out += d.toString()));
+    child.on("close", (code) => resolve({ code: code ?? 1, stdout: out }));
+    child.stdin.end(stdin);
+  });
+
 async function main(): Promise<void> {
   try {
     process.loadEnvFile();
@@ -65,7 +74,8 @@ async function main(): Promise<void> {
     TARGET_REPO_DIR,
     OMEGA_MODEL,
     DISCORD_WEBHOOK_URL,
-    TIRION_CMD
+    TIRION_CMD,
+    PLANNER_CMD
   } = process.env;
   if (!SONAR_TOKEN || !SONAR_PROJECT_KEY_TARGET || !TARGET_REPO_DIR) {
     throw new Error("set SONAR_TOKEN, SONAR_PROJECT_KEY_TARGET and TARGET_REPO_DIR (in .env or the environment)");
@@ -95,7 +105,11 @@ async function main(): Promise<void> {
     log,
     plan: async (issue) => {
       const content = await readFile(join(targetDir, issue.file), "utf8");
-      return planFix(issue, content, model);
+      const runner = PLANNER_CMD
+        ? async ({ prompt }: { prompt: string }) =>
+            (await runWithStdin(PLANNER_CMD.split(" "), prompt)).stdout.trim()
+        : undefined;
+      return planFix(issue, content, model, runner);
     },
     work: async (plan) => {
       const outcome = await verifyWithRetries(plan, {
