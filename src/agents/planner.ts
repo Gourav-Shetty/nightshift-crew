@@ -29,7 +29,10 @@ const defaultRunner: AgentRunner = async (req) => {
     { name: "Planner", instructions: req.instructions, model: req.model, tools: [] },
     req.prompt
   );
-  return result.content;
+  const content = result.content;
+  return typeof content === "string"
+    ? content
+    : content.map((part) => ("text" in part ? part.text : "")).join("");
 };
 
 export async function planFix(
