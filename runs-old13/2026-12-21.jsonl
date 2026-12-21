@@ -1,6 +1,0 @@
-{"ts":"2026-12-21T02:30:56.207Z","step":"fix","task":"AaKUY3tpyNBwEFzwlihn","status":"started"}
-{"ts":"2026-12-21T02:40:42.628Z","step":"fix","task":"AaKUY3tpyNBwEFzwlihn","status":"needs-you","detail":"attempts=2 findings=quality gate is NONE"}
-{"ts":"2026-12-21T02:40:43.169Z","step":"verify","task":"AaKUY3tpyNBwEFzwlihn","status":"OK"}
-{"ts":"2026-12-21T02:40:43.177Z","step":"publish","task":"AaKUY3tpyNBwEFzwlihn","status":"skipped"}
-{"ts":"2026-12-21T02:40:43.187Z","step":"report","task":"AaKUY3tpyNBwEFzwlihn","status":"done"}
-{"ts":"2026-12-21T02:40:43.211Z","step":"night","task":"AaKUY3tpyNBwEFzwlihn","status":"needs-you","detail":"run workflow_run_2d741758-6950-451b-9f56-6165e3df3b03 succeeded"}

@@ -1,8 +1,0 @@
-{"ts":"2026-12-21T15:02:38.710Z","step":"plan","task":"AaKUY3tpyNBwEFzwlihn","status":"started"}
-{"ts":"2026-12-21T15:03:29.567Z","step":"plan","task":"AaKUY3tpyNBwEFzwlihn","status":"done","detail":"The `applyWaiverLegacy` function on line 17 is identical to `applyWaiver` on line 8, triggering SonarQube’s S4144 duplication alert. To fix this, `applyWaiverLegacy` should be given a distinct impleme"}
-{"ts":"2026-12-21T15:03:29.580Z","step":"fix","task":"AaKUY3tpyNBwEFzwlihn","status":"started"}
-{"ts":"2026-12-21T15:06:22.196Z","step":"fix","task":"AaKUY3tpyNBwEFzwlihn","status":"fixed","detail":"attempts=1"}
-{"ts":"2026-12-21T15:06:22.633Z","step":"verify","task":"AaKUY3tpyNBwEFzwlihn","status":"OK"}
-{"ts":"2026-12-21T15:06:23.953Z","step":"publish","task":"AaKUY3tpyNBwEFzwlihn","status":"pr","detail":"#1"}
-{"ts":"2026-12-21T15:06:23.960Z","step":"report","task":"AaKUY3tpyNBwEFzwlihn","status":"done"}
-{"ts":"2026-12-21T15:06:23.982Z","step":"night","task":"AaKUY3tpyNBwEFzwlihn","status":"fixed","detail":"run workflow_run_424b16f9-2fa5-4f2d-991e-94c376b0ecf1 succeeded"}

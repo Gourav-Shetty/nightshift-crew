@@ -1,8 +1,0 @@
-{"ts":"2026-12-20T18:47:25.445Z","step":"plan","task":"AaKUY3tpyNBwEFzwlihn","status":"started"}
-{"ts":"2026-12-20T18:48:28.829Z","step":"plan","task":"AaKUY3tpyNBwEFzwlihn","status":"done","detail":"The SonarQube S4144 rule flags that `applyWaiverLegacy` on line 17 is text-identical to `applyWaiver` on line 8. The comment above it notes it was kept \"in case the waiver rules differ later,\" but cur"}
-{"ts":"2026-12-20T18:48:28.858Z","step":"fix","task":"AaKUY3tpyNBwEFzwlihn","status":"started"}
-{"ts":"2026-12-20T18:53:55.488Z","step":"fix","task":"AaKUY3tpyNBwEFzwlihn","status":"needs-you","detail":"attempts=2 findings=solver made no verified change (tirion exit 1: ng: stopped early because the model did not produce a usable result after retrying. Completion recovery stopped: the check still fails after one request, with no file changed since. The check `shell: npx vitest run` still fails, continue it in the sessi"}
-{"ts":"2026-12-20T18:53:56.284Z","step":"verify","task":"AaKUY3tpyNBwEFzwlihn","status":"OK"}
-{"ts":"2026-12-20T18:53:56.296Z","step":"publish","task":"AaKUY3tpyNBwEFzwlihn","status":"skipped"}
-{"ts":"2026-12-20T18:53:56.305Z","step":"report","task":"AaKUY3tpyNBwEFzwlihn","status":"done"}
-{"ts":"2026-12-20T18:53:56.339Z","step":"night","task":"AaKUY3tpyNBwEFzwlihn","status":"needs-you","detail":"run workflow_run_a374443d-93a6-4229-9bc4-02f01d8b7c3a succeeded"}

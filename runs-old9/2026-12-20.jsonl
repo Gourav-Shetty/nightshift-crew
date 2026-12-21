@@ -1,8 +1,0 @@
-{"ts":"2026-12-20T18:13:50.139Z","step":"plan","task":"AaKUY3tpyNBwEFzwlihn","status":"started"}
-{"ts":"2026-12-20T18:14:16.202Z","step":"plan","task":"AaKUY3tpyNBwEFzwlihn","status":"done","detail":"The `applyWaiverLegacy` function should be refactored to embody its documented purpose as a future‑proof variant of `applyWaiver`, such as by accepting an optional version parameter or a distinct deci"}
-{"ts":"2026-12-20T18:14:16.222Z","step":"fix","task":"AaKUY3tpyNBwEFzwlihn","status":"started"}
-{"ts":"2026-12-20T18:14:49.195Z","step":"fix","task":"AaKUY3tpyNBwEFzwlihn","status":"needs-you","detail":"attempts=2 findings=solver made no verified change (tirion exit 1:  for more quota\n  next: wait for Google's daily reset or ask Google for more quota, then continue it in the session with `tirion --resume sess_3f01b1c8b628ca82`, or now on another provider's model with `tirion --resume sess_3f01b1c8b628ca82 --build-prov"}
-{"ts":"2026-12-20T18:14:49.952Z","step":"verify","task":"AaKUY3tpyNBwEFzwlihn","status":"OK"}
-{"ts":"2026-12-20T18:14:49.970Z","step":"publish","task":"AaKUY3tpyNBwEFzwlihn","status":"skipped"}
-{"ts":"2026-12-20T18:14:49.984Z","step":"report","task":"AaKUY3tpyNBwEFzwlihn","status":"done"}
-{"ts":"2026-12-20T18:14:50.025Z","step":"night","task":"AaKUY3tpyNBwEFzwlihn","status":"needs-you","detail":"run workflow_run_f5f2fcb6-0bfc-4cd2-a04f-68c94e61f460 succeeded"}

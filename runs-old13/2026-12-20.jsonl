@@ -1,3 +1,0 @@
-{"ts":"2026-12-20T19:03:54.351Z","step":"plan","task":"AaKUY3tpyNBwEFzwlihn","status":"started"}
-{"ts":"2026-12-20T19:04:25.484Z","step":"plan","task":"AaKUY3tpyNBwEFzwlihn","status":"done","detail":"The issue flags that `applyWaiverLegacy` on line 17 has an identical implementation to `applyWaiver` on line 8, triggering the S4144 duplication warning. Since the legacy function was only kept \"in ca"}
-{"ts":"2026-12-20T19:04:25.533Z","step":"fix","task":"AaKUY3tpyNBwEFzwlihn","status":"started"}

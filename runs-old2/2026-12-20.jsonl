@@ -1,2 +1,0 @@
-{"ts":"2026-12-20T17:14:26.215Z","step":"plan","task":"AaKUY3tpyNBwEFzwlihn","status":"started"}
-{"ts":"2026-12-20T17:15:39.047Z","step":"night","task":"AaKUY3tpyNBwEFzwlihn","status":"failed","detail":"TypeError: Cannot read properties of undefined (reading 'length')"}
