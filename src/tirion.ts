@@ -5,6 +5,8 @@ export interface TirionRunOptions {
   prompt: string;
   timeoutSec: number;
   command?: string[];
+  /** Non-interactive permission policy. Default "fail-on-ask" (CI); the night crew uses "allow-and-record". */
+  permissionMode?: string;
 }
 
 export interface TirionRunResult {
@@ -16,7 +18,7 @@ export interface TirionRunResult {
 
 export function runTirion(o: TirionRunOptions): Promise<TirionRunResult> {
   const [cmd, ...baseArgs] = o.command ?? ["tirion"];
-  const args = [...baseArgs, "--prompt", o.prompt, "--prompt-permission-mode", "fail-on-ask"];
+  const args = [...baseArgs, "--prompt", o.prompt, "--prompt-permission-mode", o.permissionMode ?? "fail-on-ask"];
   return new Promise((resolve) => {
     let stdout = "";
     let stderr = "";

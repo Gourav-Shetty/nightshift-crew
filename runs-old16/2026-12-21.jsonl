@@ -1,0 +1,6 @@
+{"ts":"2026-12-21T14:11:08.983Z","step":"plan","task":"AaKUY3tpyNBwEFzwlihn","status":"started"}
+{"ts":"2026-12-21T14:11:43.170Z","step":"plan","task":"AaKUY3tpyNBwEFzwlihn","status":"done","detail":"The `applyWaiverLegacy` function has a body identical to `applyWaiver`, differing only in the `===` vs `==` equality operator. A minimal fix is to refactor `applyWaiverLegacy` with an early-return gua"}
+{"ts":"2026-12-21T14:11:43.182Z","step":"fix","task":"AaKUY3tpyNBwEFzwlihn","status":"started"}
+{"ts":"2026-12-21T14:14:42.102Z","step":"fix","task":"AaKUY3tpyNBwEFzwlihn","status":"fixed","detail":"attempts=2"}
+{"ts":"2026-12-21T14:14:42.410Z","step":"verify","task":"AaKUY3tpyNBwEFzwlihn","status":"OK"}
+{"ts":"2026-12-21T14:14:44.022Z","step":"night","task":"AaKUY3tpyNBwEFzwlihn","status":"failed","detail":"Error: workflow run failed: {\"error\":\"gh pr create failed: open runs\\\\pr-AaKUY3tpyNBwEFzwlihn.md: The system cannot find the path specified.\\n\"}"}

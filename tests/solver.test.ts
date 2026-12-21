@@ -39,12 +39,18 @@ describe("solve", () => {
     expect(pushIdx).toBeGreaterThan(commitIdx);
   });
 
-  it("does not commit or push when Tirion fails", async () => {
+  it("commits a real diff even when Tirion exits non-zero (the verifier decides)", async () => {
     const { run, calls } = recordingRun();
+    const result = await solve(plan, { repoDir: "repo", tirion: tirionFail, run });
+    expect(result.committed).toBe(true);
+    expect(calls.some((c) => c[1] === "commit")).toBe(true);
+  });
+
+  it("does not commit when Tirion fails and nothing changed", async () => {
+    const { run, calls } = recordingRun("");
     const result = await solve(plan, { repoDir: "repo", tirion: tirionFail, run });
     expect(result.committed).toBe(false);
     expect(calls.some((c) => c[1] === "commit")).toBe(false);
-    expect(calls.some((c) => c[1] === "push")).toBe(false);
   });
 
   it("does not push when push is false", async () => {

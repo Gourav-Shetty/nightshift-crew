@@ -13,6 +13,11 @@ describe("runTirion", () => {
     expect(r.stdout).toContain("hello crew");
   });
 
+  it("uses the requested permission mode", async () => {
+    const r = await runTirion({ cwd: process.cwd(), prompt: "hello", timeoutSec: 10, command, permissionMode: "allow-and-record" });
+    expect(r.stdout).toContain("--prompt-permission-mode allow-and-record");
+  });
+
   it("reports a non-zero exit as not ok", async () => {
     const r = await runTirion({ cwd: process.cwd(), prompt: "please fail", timeoutSec: 10, command });
     expect(r.ok).toBe(false);

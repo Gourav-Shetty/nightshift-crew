@@ -37,6 +37,8 @@ export async function prepareBranch(run: RunCmd, repoDir: string, branch: string
 }
 
 export async function pushBranch(run: RunCmd, repoDir: string, branch: string): Promise<void> {
-  const res = await run("git", ["push", "-u", "origin", branch], repoDir);
+  // Night branches are rebuilt from the base branch on every attempt, so a leftover
+  // remote branch from an earlier attempt must be replaced, not fast-forwarded.
+  const res = await run("git", ["push", "-u", "--force", "origin", branch], repoDir);
   if (res.code !== 0) throw new Error(`push failed for ${branch}: ${res.stdout}`);
 }

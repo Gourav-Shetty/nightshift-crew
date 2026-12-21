@@ -35,7 +35,8 @@ export async function verifyWithRetries(
   for (let attempt = 1; attempt <= maxAttempts; attempt++) {
     const solved = await deps.solve();
     if (!solved.committed) {
-      findings = ["solver made no verified change"];
+      const tail = (solved.tirion.stderr || solved.tirion.stdout).trim().slice(-300);
+      findings = [`solver made no verified change (tirion exit ${solved.tirion.exitCode}${tail ? `: ${tail}` : ""})`];
       continue;
     }
     const result = await deps.verify();

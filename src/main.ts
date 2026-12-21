@@ -1,7 +1,7 @@
 import { execFile, spawn } from "node:child_process";
 import { existsSync } from "node:fs";
 import { mkdir, readFile, rename, writeFile } from "node:fs/promises";
-import { join } from "node:path";
+import { join, resolve } from "node:path";
 import type { JsonValue } from "@future-agi/omega-core";
 import { planFix } from "./agents/planner.js";
 import { pickNext, rankIssues } from "./agents/scout.js";
@@ -55,9 +55,10 @@ const needsShell = (cmd: string) => process.platform === "win32" && cmd.toLowerC
 
 const run: RunCmd = (cmd, args, cwd) =>
   new Promise((resolve) => {
-    execFile(cmd, args, { cwd, shell: needsShell(cmd) }, (err, stdout) => {
+    execFile(cmd, args, { cwd, shell: needsShell(cmd) }, (err, stdout, stderr) => {
       const code = err && typeof err.code === "number" ? err.code : err ? 1 : 0;
-      resolve({ code, stdout: String(stdout) });
+      // stderr is folded in: it is where git and gh put their error text
+      resolve({ code, stdout: String(stdout) + String(stderr ?? "") });
     });
   });
 
@@ -162,7 +163,9 @@ async function main(): Promise<void> {
           verify(plan, {
             repoDir: targetDir,
             runTest,
-            gate: () => gateFor(branchName(plan.issueKey))
+            // SonarQube Cloud automatic analysis only covers the default branch and PRs:
+            // a pushed night branch has no gate of its own before its PR exists.
+            gate: () => gateFor(baseBranch)
           }),
         maxAttempts: 2
       });
@@ -173,7 +176,7 @@ async function main(): Promise<void> {
       const branch = branchName(plan.issueKey);
       const existing = await findOpenPR(run, targetDir, branch);
       if (existing !== null) return existing;
-      const bodyFile = join("runs", `pr-${plan.issueKey}.md`);
+      const bodyFile = resolve("runs", `pr-${plan.issueKey}.md`);
       await writeFile(
         bodyFile,
         `Automated fix for ${plan.rule} in ${plan.file}.\n\n${plan.approach}\n\nAcceptance: ${plan.acceptance.join("; ")}.\n`
@@ -193,7 +196,7 @@ async function main(): Promise<void> {
       const match = pr.stdout.match(/\d+/);
       return match ? Number(match[0]) : null;
     },
-    gate: () => gateFor("main")
+    gate: () => gateFor(baseBranch)
   };
 
   const graph = buildNightWorkflow(deps);
@@ -225,6 +228,9 @@ async function main(): Promise<void> {
           issueNow = next;
           result = await runner.run(graph.workflow, { input: toJson({ issue: next, dryRun: flags.dryRun }) });
         }
+        if (result.status !== "succeeded") {
+          throw new Error(`workflow run ${result.status}: ${JSON.stringify(result.output).slice(0, 400)}`);
+        }
         const out = result.output as unknown as NightOutput;
         const status = out.fixed.length > 0 ? "fixed" : "needs-you";
         const existing = tasks.find((t) => t.issue.key === issueNow!.key);
@@ -237,7 +243,7 @@ async function main(): Promise<void> {
       } catch (error) {
         if (issueNow) {
           const existing = tasks.find((t) => t.issue.key === issueNow!.key);
-          const note = String(error).slice(0, 300);
+          const note = (error instanceof Error ? (error.stack ?? error.message) : String(error)).slice(0, 500);
           if (existing) existing.status = "failed";
           else tasks.push({ issue: issueNow, status: "failed", attempts: 1, note });
           await writeFile(tasksFile, JSON.stringify(tasks, null, 2));

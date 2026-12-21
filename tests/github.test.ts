@@ -45,6 +45,6 @@ describe("pushBranch", () => {
       return { code: 0, stdout: "" };
     };
     await pushBranch(run, "repo", "night/x");
-    expect(calls).toEqual([["git", "push", "-u", "origin", "night/x"]]);
+    expect(calls).toEqual([["git", "push", "-u", "--force", "origin", "night/x"]]);
   });
 });

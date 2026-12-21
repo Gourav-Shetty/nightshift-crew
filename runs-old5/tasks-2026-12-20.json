@@ -1,0 +1,15 @@
+[
+  {
+    "issue": {
+      "key": "AaKUY3tpyNBwEFzwlihn",
+      "rule": "typescript:S4144",
+      "severity": "MAJOR",
+      "file": "src/fines.ts",
+      "line": 17,
+      "message": "Update this function so that its implementation is not identical to the one on line 8."
+    },
+    "status": "failed",
+    "attempts": 1,
+    "note": "Error: workflow run failed: {\"error\":\"Model provider google:gemini-4-helium failed: 429 [{\\n  \\\"error\\\": {\\n    \\\"code\\\": 429,\\n    \\\"message\\\": \\\"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://aistudio.google.com/rate-limit. \\\\n* Quota exceeded for metric: g\n    at main (C:\\Users\\unusu\\nightshift-crew\\src\\main.ts:229:17)\n    at "
+  }
+]

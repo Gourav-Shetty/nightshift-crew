@@ -13,7 +13,7 @@ function promptFor(plan: FixPlan): string {
     `Fix this SonarQube issue in ${plan.file}: ${plan.rule}.\n` +
     `Approach: ${plan.approach}\n` +
     `Acceptance: ${plan.acceptance.join("; ")}.\n` +
-    `Keep the change minimal and leave the tests passing.`
+    `Make the minimal edit only, then stop. Do not run tests or other shell commands - an independent verifier runs them after you.`
   );
 }
 
@@ -27,9 +27,9 @@ export async function solve(
   const tirion = await opts.tirion({
     cwd: opts.repoDir,
     prompt: promptFor(plan),
-    timeoutSec: 15 * 60
+    timeoutSec: 15 * 60,
+    permissionMode: "allow-and-record"
   });
-  if (!tirion.ok) return { branch, committed: false, tirion };
 
   const diff = await opts.run("git", ["status", "--porcelain"], opts.repoDir);
   if (diff.stdout.trim() === "") return { branch, committed: false, tirion };
