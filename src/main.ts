@@ -119,6 +119,7 @@ async function main(): Promise<void> {
     tasks.filter((t) => t.status === "fixed" || t.status === "needs-you").map((t) => t.issue.key)
   );
   await mkdir("runs", { recursive: true });
+  await log.append({ step: "night", status: "started", detail: `duration ${flags.durationMin} min, max ${flags.maxTasks} tasks` });
 
   // SonarQube Cloud analyzes a pushed branch asynchronously: poll a few times before failing closed.
   const gateFor = async (branch: string): Promise<"OK" | "ERROR" | "NONE"> => {
@@ -259,6 +260,7 @@ async function main(): Promise<void> {
       await log.heartbeat("idle");
       await sleep(Math.max(1_000, Math.min(10 * 60_000, deadline - Date.now())));
     }
+    if (flags.durationMin > 0) await log.heartbeat("shift complete");
   } finally {
     let gateAfter = "NONE";
     try {
