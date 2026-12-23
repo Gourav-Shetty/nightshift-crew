@@ -6,3 +6,5 @@ runs/
 tmp/
 *.log
 runs-*/
+demo-video/
+brag-output/
